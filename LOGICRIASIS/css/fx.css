@@ -1,0 +1,111 @@
+/* ════════════════════════════════════════════════════════════════
+   FX LAYER — custom cursor, 3D tilt, magnetic buttons, cinematic
+   scroll entrances, animated borders, glass elements, 3D accents.
+   Loaded after style.css; purely additive.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── Custom cursor ── */
+@media(hover:hover) and (pointer:fine){
+  body{cursor:none}
+  a,button,.ctl,.btn,.turn-step,.tt-row{cursor:none}
+}
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;z-index:99999;pointer-events:none;border-radius:50%;
+  transform:translate(-50%,-50%);mix-blend-mode:screen;will-change:transform}
+.cursor-dot{width:7px;height:7px;background:#00e6ff;box-shadow:0 0 12px #00d4ff,0 0 26px #00d4ff}
+.cursor-ring{width:34px;height:34px;border:1.5px solid rgba(0,212,255,.6);
+  transition:width .25s,height .25s,border-color .25s,background .25s}
+.cursor-ring.hot{width:58px;height:58px;border-color:rgba(177,77,255,.8);background:rgba(177,77,255,.06)}
+.cursor-ring.press{width:24px;height:24px}
+@media(hover:none){.cursor-dot,.cursor-ring{display:none}}
+
+/* ── Scroll: dramatic 3D entrance (upgrades .reveal) ── */
+.reveal{perspective:1100px}
+.reveal{opacity:0;transform:translateY(60px) rotateX(14deg) scale(.97);
+  transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ── 3D tilt cards ── */
+.tilt{transform-style:preserve-3d;will-change:transform;position:relative}
+.tilt .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 45%);
+  transition:opacity .3s;z-index:3;mix-blend-mode:screen}
+.tilt.tilting .glare{opacity:1}
+.tilt > *{transform:translateZ(0.01px)}
+
+/* lift inner content into 3D depth for parallax feel */
+.tilt.depth .a-header,.tilt.depth .a-action,.tilt.depth h4,.tilt.depth .rtag,
+.tilt.depth .ficon,.tilt.depth .m-val{transform:translateZ(26px)}
+
+/* ── Magnetic buttons ── */
+.mag{will-change:transform;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+
+/* ── Animated conic gradient border ── */
+.glow-border{position:relative;isolation:isolate}
+.glow-border::after{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;z-index:-1;
+  background:conic-gradient(from var(--ang,0deg),transparent 0deg,var(--cyan) 60deg,var(--purple) 140deg,transparent 200deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:.0;transition:opacity .4s;animation:spin-ang 4s linear infinite}
+.glow-border:hover::after{opacity:.9}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin-ang{to{--ang:360deg}}
+
+/* ── Glass floating ring (CBDC-style %) ── */
+.glass-ring{position:relative;width:170px;height:170px;display:grid;place-items:center;margin:0 auto;
+  border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),rgba(255,255,255,.02) 60%);
+  backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 20px 60px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18),0 0 50px rgba(0,212,255,.12);
+  animation:float-y 5s ease-in-out infinite}
+.glass-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.glass-ring .gr-num{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1;
+  background:var(--grad-hero);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.glass-ring .gr-lbl{font-size:10px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-top:3px;text-align:center}
+@keyframes float-y{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* ── 3D glass-core canvas band ── */
+.core3d-band{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;
+  border-radius:24px;border:1px solid var(--border2);overflow:hidden;
+  background:linear-gradient(135deg,rgba(91,108,255,.06),rgba(177,77,255,.04));min-height:440px}
+@media(max-width:900px){.core3d-band{grid-template-columns:1fr}}
+#core3d{width:100%;height:440px;display:block}
+.core3d-copy{padding:40px 48px 40px 10px}
+@media(max-width:900px){.core3d-copy{padding:0 28px 36px}}
+.core3d-copy .eyebrow{font-family:var(--mono);font-size:12px;color:var(--purple);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.core3d-copy h3{font-size:clamp(24px,3.4vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.08;margin-bottom:16px}
+.core3d-copy h3 em{font-style:normal;background:var(--grad-hero);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.core3d-copy p{color:var(--muted2);font-size:15px;line-height:1.7;margin-bottom:14px}
+.core3d-copy .clist{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.core3d-copy .clist div{display:flex;align-items:center;gap:11px;font-size:13px;color:var(--text)}
+.core3d-copy .clist .dot{width:8px;height:8px;border-radius:50%;background:var(--grad-hero);box-shadow:0 0 10px var(--cyan);flex-shrink:0}
+
+/* ── Live signal ticker ── */
+.ticker{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:rgba(6,6,18,.5);padding:12px 0;margin:40px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker-track{display:flex;gap:46px;width:max-content;animation:ticker 32s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-item{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted2);white-space:nowrap}
+.ticker-item b{color:var(--cyan)}
+.ticker-item .pip{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+@keyframes ticker{to{transform:translateX(-50%)}}
+
+/* ── Section gradient sweep underline on headings ── */
+.sec-head h2{position:relative}
+
+/* ── Scanline shimmer on command center bar ── */
+.cc-bar{position:relative;overflow:hidden}
+.cc-bar::after{content:'';position:absolute;top:0;left:0;height:100%;width:140px;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,.14),transparent);
+  animation:scan 5s linear infinite;pointer-events:none}
+@keyframes scan{0%{transform:translateX(-160px)}100%{transform:translateX(calc(100vw))}}
+
+/* ── Floating accent orbs in section backgrounds ── */
+.orb{position:absolute;border-radius:50%;filter:blur(48px);opacity:.5;pointer-events:none;z-index:0;animation:float-orb 12s ease-in-out infinite}
+.orb.a{width:280px;height:280px;background:radial-gradient(circle,rgba(0,212,255,.4),transparent 70%);top:-60px;left:-40px}
+.orb.b{width:320px;height:320px;background:radial-gradient(circle,rgba(177,77,255,.34),transparent 70%);bottom:-80px;right:-60px;animation-delay:-5s}
+@keyframes float-orb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-26px) scale(1.12)}}
+.section{position:relative}
+
+/* reduced motion */
+@media(prefers-reduced-motion:reduce){
+  .reveal{transition:opacity .4s}.reveal{transform:none}
+  .glass-ring,.orb,.ticker-track,.cc-bar::after{animation:none}
+}

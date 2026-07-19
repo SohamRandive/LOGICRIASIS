@@ -1,0 +1,61 @@
+/* ════════════════════════════════════════════════════════════════
+   GAME FX styles — cinematic simulation overlay layer.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── Launch countdown ── */
+.mission-overlay{position:absolute;inset:0;z-index:700;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%,rgba(0,212,255,.10),rgba(4,4,12,.78) 70%);
+  backdrop-filter:blur(4px);transition:opacity .5s}
+.mission-overlay.out{opacity:0}
+.mission-ring{position:absolute;width:230px;height:230px;border-radius:50%;
+  border:2px solid rgba(0,212,255,.25);border-top-color:var(--cyan);animation:spin 1.1s linear infinite;box-shadow:0 0 60px rgba(0,212,255,.25)}
+.mission-num{font-family:var(--mono);font-size:96px;font-weight:700;line-height:1;
+  background:var(--grad-hero);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 30px rgba(0,212,255,.5))}
+.mission-num.go{font-size:60px;letter-spacing:4px}
+@keyframes mnum{0%{opacity:0;transform:scale(2.2)}40%{opacity:1;transform:scale(1)}100%{opacity:.85;transform:scale(1)}}
+.mission-sub{position:absolute;bottom:30%;font-family:var(--mono);font-size:12px;letter-spacing:5px;color:var(--muted2)}
+
+/* ── Screen shake ── */
+.map-wrap.shaking{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{
+  10%{transform:translate(calc(var(--shake)*-1),2px)}20%{transform:translate(var(--shake),-2px)}
+  30%{transform:translate(calc(var(--shake)*-1),-1px)}40%{transform:translate(var(--shake),1px)}
+  50%{transform:translate(calc(var(--shake)*-.6),0)}60%{transform:translate(calc(var(--shake)*.6),1px)}
+  70%{transform:translate(calc(var(--shake)*-.3),-1px)}80%{transform:translate(calc(var(--shake)*.3),0)}
+  100%{transform:translate(0,0)}}
+
+/* ── Crisis flash ── */
+.crisis-flash{position:absolute;inset:0;z-index:610;pointer-events:none;opacity:0;transition:opacity .18s}
+.crisis-flash.on{opacity:1}
+
+/* ── Score pop-ups ── */
+.score-pop{position:absolute;z-index:640;font-family:var(--mono);font-size:15px;font-weight:700;
+  pointer-events:none;text-shadow:0 2px 14px #000;opacity:0;transform:translateY(0) scale(.6);white-space:nowrap}
+.score-pop.rise{animation:pop 1.5s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes pop{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(-10px) scale(1.1)}
+  70%{opacity:1;transform:translateY(-46px) scale(1)}100%{opacity:0;transform:translateY(-78px) scale(.95)}}
+
+/* ── Delivery burst ring ── */
+.deliver-burst{position:absolute;z-index:630;width:14px;height:14px;border-radius:50%;pointer-events:none;
+  border:2px solid var(--green);box-shadow:0 0 18px var(--green);transform:translate(-50%,-50%) scale(.4);opacity:0}
+.deliver-burst.go{animation:burst .9s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(5.5)}}
+
+/* ── Combo badge ── */
+.combo-badge{position:absolute;top:14px;right:14px;z-index:650;display:flex;flex-direction:column;align-items:center;
+  padding:9px 16px;border-radius:13px;background:rgba(177,77,255,.12);border:1px solid rgba(177,77,255,.4);
+  backdrop-filter:blur(10px);box-shadow:0 0 30px rgba(177,77,255,.25)}
+.combo-badge .cx{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--purple);line-height:1;text-shadow:0 0 16px rgba(177,77,255,.6)}
+.combo-badge .cl{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--muted2);margin-top:2px}
+.combo-badge.pulse{animation:cpulse .45s cubic-bezier(.16,1,.3,1)}
+@keyframes cpulse{0%{transform:scale(1.4) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
+
+/* ── XP / mission progress bar (in the command bar) ── */
+.xp-wrap{display:flex;align-items:center;gap:9px;min-width:170px}
+.xp-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;white-space:nowrap}
+.xp-track{flex:1;height:7px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+.xp-track::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);animation:scan 2.4s linear infinite}
+.xp-fill{height:100%;width:0;border-radius:6px;background:var(--grad-hero);box-shadow:0 0 14px rgba(0,212,255,.5);transition:width .8s cubic-bezier(.16,1,.3,1)}
+.xp-pct{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--cyan);min-width:30px;text-align:right}
+@media(max-width:760px){.xp-wrap{display:none}}

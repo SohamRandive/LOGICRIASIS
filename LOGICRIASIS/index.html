@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LogiCrisis — Multi-Agent Supply Chain Intelligence</title>
+<meta name="description" content="A partially-observable multi-agent RL environment where AI agents cooperate, negotiate, and form coalitions to recover India's supply chain after real-world disruptions.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/fx.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+<!-- ── Loader ── -->
+<div id="loader">
+  <div class="loader-core">
+    <div class="loader-ring"></div>
+    <div class="lt">INITIALISING <b>LOGICRISIS</b> COMMAND CENTER</div>
+  </div>
+</div>
+
+<!-- ── Background ── -->
+<canvas id="bg-canvas"></canvas>
+<div class="bg-grid"></div>
+<div class="bg-aurora"></div>
+
+<div class="wrap">
+
+<!-- ════════ NAV ════════ -->
+<nav class="nav" id="nav">
+  <div class="brand"><span class="mark">⬡</span> <b>Logi</b><span>Crisis</span></div>
+  <div class="links">
+    <a href="#command">Command Center</a>
+    <a href="#intel">Agent Intelligence</a>
+    <a href="#signals">Live Signals</a>
+    <a href="#rewards">Rewards</a>
+    <a href="#grader">Grader</a>
+  </div>
+  <div class="sep"></div>
+  <div class="live-chip"><span class="dot"></span> LIVE SIMULATION</div>
+  <a href="#command" class="cta">Launch ▸</a>
+</nav>
+
+<!-- ════════ HERO ════════ -->
+<header class="hero">
+  <canvas id="hero3d"></canvas>
+  <div id="hero-labels"></div>
+  <div class="hero-content">
+  <div class="badge"><span class="pulse"></span> Meta PyTorch OpenEnv Hackathon · Theme #1 — Multi-Agent Interactions</div>
+  <h1>
+    <span class="l1">When India's supply chain</span>
+    <span class="l2">breaks, AI rebuilds it.</span>
+  </h1>
+  <p class="sub">
+    A partially-observable environment where <b>6 specialist AI agents</b> cooperate, negotiate, and form
+    coalitions to recover a national logistics network after floods, port strikes, and road closures —
+    driven by <b>live real-world data</b> and trained with <b>GRPO reinforcement learning</b>.
+  </p>
+  <div class="tags">
+    <span>⬡ OpenEnv Spec</span>
+    <span>◈ 6 Reward Signals</span>
+    <span>◇ 9 Graded Tasks</span>
+    <span>⟁ Theory-of-Mind</span>
+    <span>✦ Live Weather + GDELT APIs</span>
+    <span>△ TRL · Unsloth QLoRA</span>
+  </div>
+  <div class="actions">
+    <a href="#command" class="btn primary">▶ Run Live Simulation</a>
+    <a href="#intel" class="btn ghost">Explore the Intelligence Layer</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hstat"><div class="v" data-count="6">0</div><div class="k">Specialist Agents</div></div>
+    <div class="hstat"><div class="v" data-count="10">0</div><div class="k">Indian Cities</div></div>
+    <div class="hstat"><div class="v" data-count="9">0</div><div class="k">Crisis Tasks</div></div>
+    <div class="hstat"><div class="v" data-count="6" data-suffix=" APIs">0</div><div class="k">Live Data Sources</div></div>
+  </div>
+  </div><!-- /hero-content -->
+
+  <div class="scroll-hint"><div class="mouse"></div> SCROLL TO DEPLOY</div>
+</header>
+
+<!-- ════════ COMMAND CENTER ════════ -->
+<section class="section" id="command">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Live Operations</div>
+    <h2>The <em>Command Center</em></h2>
+    <p>Generate a fresh crisis scenario and watch six agents reroute trucks, dispatch ships, form coalitions, and rescue cold-chain cargo across a live map of India.</p>
+  </div>
+
+  <div class="cc reveal d1">
+    <div class="cc-bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="title">logicrisis://live-simulation</div>
+      <div class="seed" id="seed-badge">SEED —</div>
+      <div class="xp-wrap">
+        <span class="xp-label">MISSION</span>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+        <span class="xp-pct" id="xp-pct">0%</span>
+      </div>
+      <div class="sep"></div>
+      <div class="cc-controls">
+        <button class="ctl primary" id="btn-play">▶ Run Simulation</button>
+        <button class="ctl" id="btn-next" disabled>⏭ Next Turn</button>
+        <button class="ctl" id="btn-reset">↺ New Scenario</button>
+      </div>
+    </div>
+
+    <div class="cc-body">
+      <!-- Map -->
+      <div class="map-wrap">
+        <div id="leaflet-map"></div>
+
+        <div class="map-hud">
+          <div class="hud-card">
+            <div class="hud-title">Active Transport</div>
+            <div class="hud-row"><span class="hud-label">🚚 Trucks</span><span class="hud-val cyan" id="hud-trucks">0</span></div>
+            <div class="hud-row"><span class="hud-label">🚢 Ships</span><span class="hud-val cyan" id="hud-ships">0</span></div>
+            <div class="hud-row"><span class="hud-label">Route</span><span class="hud-val" id="hud-route" style="font-size:10px">—</span></div>
+            <div class="hud-row"><span class="hud-label">Distance</span><span class="hud-val amber" id="hud-dist">—</span></div>
+            <div class="hud-row"><span class="hud-label">ETA</span><span class="hud-val green" id="hud-eta">—</span></div>
+          </div>
+          <div class="hud-card">
+            <div class="hud-title">Network Status</div>
+            <div class="hud-row"><span class="hud-label">Open Routes</span><span class="hud-val green" id="hud-open">24</span></div>
+            <div class="hud-row"><span class="hud-label">Blocked</span><span class="hud-val red" id="hud-blocked">0</span></div>
+            <div class="hud-row"><span class="hud-label">Recovering</span><span class="hud-val amber" id="hud-recovering">0</span></div>
+            <div class="hud-row"><span class="hud-label">Disruptions</span><span class="hud-val red" id="hud-disruptions">0</span></div>
+          </div>
+          <div class="hud-card" id="dis-hud" style="display:none">
+            <div class="hud-title">Active Disruption</div>
+            <div class="hud-row"><span class="hud-label">Type</span><span class="hud-val red" id="hud-dis-type" style="font-size:10px">—</span></div>
+            <div class="hud-row"><span class="hud-label">Location</span><span class="hud-val amber" id="hud-dis-city">—</span></div>
+            <div class="hud-row"><span class="hud-label">Severity</span><span class="hud-val red" id="hud-dis-sev">—</span></div>
+            <div class="hud-row"><span class="hud-label">Heal ETA</span><span class="hud-val cyan" id="hud-dis-heal">—</span></div>
+          </div>
+        </div>
+
+        <div class="map-legend">
+          <div class="legend-row"><div class="legend-line" style="background:var(--cyan)"></div>NH Road (open)</div>
+          <div class="legend-row"><div class="legend-line" style="background:var(--red)"></div>Route blocked</div>
+          <div class="legend-row"><div class="legend-line" style="background:var(--amber)"></div>Recovering</div>
+          <div class="legend-row"><div style="width:28px;height:2px;background:repeating-linear-gradient(90deg,var(--teal) 0 6px,transparent 6px 10px)"></div>Sea route</div>
+          <div class="legend-row"><span style="font-size:12px;width:28px;text-align:center">🚚</span>Truck (road)</div>
+          <div class="legend-row"><span style="font-size:12px;width:28px;text-align:center">🚢</span>Ship (sea)</div>
+        </div>
+
+        <div class="turn-banner" id="turn-banner">
+          <div class="banner-icon" id="banner-icon">🚀</div>
+          <div class="banner-title" id="banner-title">Generating scenario…</div>
+          <div class="banner-sub" id="banner-sub">Randomising disruptions &amp; cargo</div>
+        </div>
+      </div>
+
+      <!-- Right rail -->
+      <div class="rail">
+        <div class="rail-scroll">
+          <div class="rail-sec">
+            <div class="rl-title"><b>6</b> Active Agents</div>
+            <div class="agent-grid" id="agent-grid"></div>
+          </div>
+          <div class="rail-sec">
+            <div class="rl-title">Mission Metrics</div>
+            <div class="metric-row">
+              <div class="metric-card"><div class="m-val" id="m-otif" style="color:var(--cyan)">0%</div><div class="m-label">OTIF</div></div>
+              <div class="metric-card"><div class="m-val" id="m-delivered" style="color:var(--green)">0</div><div class="m-label">Delivered</div></div>
+              <div class="metric-card"><div class="m-val" id="m-score" style="color:var(--purple)">0.00</div><div class="m-label">Score</div></div>
+              <div class="metric-card"><div class="m-val" id="m-turn" style="color:var(--amber)">0/5</div><div class="m-label">Turn</div></div>
+            </div>
+          </div>
+          <div class="rail-sec">
+            <div class="rl-title" id="cargo-title">Cargo Queue</div>
+            <div class="cargo-list" id="cargo-list"></div>
+          </div>
+          <div class="rail-sec">
+            <div class="rl-title">OTIF Recovery Curve</div>
+            <div class="chart-box"><canvas id="otif-chart"></canvas></div>
+          </div>
+          <div class="rail-sec">
+            <div class="rl-title">Event Log</div>
+            <div class="event-log" id="event-log"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-track" id="turn-track"></div>
+  </div>
+</section>
+
+<!-- ════════ LIVE SIGNAL TICKER ════════ -->
+<div class="ticker" id="ticker-host"></div>
+
+<!-- ════════ 3D DECISION CORE ════════ -->
+<section class="section">
+  <div class="core3d-band reveal">
+    <canvas id="core3d"></canvas>
+    <div class="core3d-copy">
+      <div class="eyebrow">The policy engine</div>
+      <h3>Six minds, one <em>decision core</em>.</h3>
+      <p>Every turn, each agent reads its partial observation, reasons about hidden state, and emits a structured action. The environment scores it across six reward signals — and GRPO folds that signal back into the policy.</p>
+      <div class="clist">
+        <div><span class="dot"></span> Partial-observability observations → natural-language prompts</div>
+        <div><span class="dot"></span> 13 structured actions across logistics, negotiation &amp; coalitions</div>
+        <div><span class="dot"></span> 6 reward verifiers shape cooperative, honest behaviour</div>
+        <div><span class="dot"></span> TRL GRPOTrainer + Unsloth 4-bit QLoRA on Llama 3.2</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ AGENT INTELLIGENCE ════════ -->
+<section class="section" id="intel">
+  <div class="orb a"></div><div class="orb b"></div>
+  <div class="sec-head reveal">
+    <div class="eyebrow">Inside the agents' minds</div>
+    <h2>The <em>Intelligence</em> Layer</h2>
+    <p>Beyond movement on the map, every agent reasons about hidden state. These panels update live as the simulation runs — the same signals an LLM policy sees during GRPO training.</p>
+  </div>
+
+  <div class="intel-grid">
+    <div class="panel reveal d1">
+      <div class="panel-head tom">
+        <div class="ico">🧠</div>
+        <div><h3>Theory-of-Mind Tracker</h3><div class="desc">What each agent believes about the others (trust · capacity · budget)</div></div>
+      </div>
+      <div class="panel-body" id="tom-body">Run a simulation to populate belief tracking.</div>
+    </div>
+
+    <div class="panel reveal d2">
+      <div class="panel-head over">
+        <div class="ico">🛰️</div>
+        <div><h3>Overseer Agent</h3><div class="desc">Fleet-AI monitor — cooperation, reward-hacking &amp; cold-chain audit</div></div>
+      </div>
+      <div class="panel-body" id="over-body">Overseer Agent inactive. Run a simulation.</div>
+    </div>
+
+    <div class="panel reveal d3">
+      <div class="panel-head mem">
+        <div class="ico">📓</div>
+        <div><h3>Agent Working Memory</h3><div class="desc">Last action outcomes per agent — prevents looping on failed routes</div></div>
+      </div>
+      <div class="panel-body" id="mem-body">Memory builds up as agents take actions.</div>
+    </div>
+
+    <div class="panel reveal d4">
+      <div class="panel-head live">
+        <div class="ico">📡</div>
+        <div><h3>Live Signal Feed</h3><div class="desc">Real-world disruptions injected at episode start</div></div>
+      </div>
+      <div class="panel-body" id="signal-body">Run a simulation to inject live signals.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ LIVE SIGNALS (sources) ════════ -->
+<section class="section" id="signals">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Grounded in reality</div>
+    <h2>Six <em>Live Data</em> Sources</h2>
+    <p>Disruptions aren't hand-scripted — they're derived from real APIs. Real weather becomes a flood; a currency swing becomes a tariff shock; news of a strike closes a corridor.</p>
+  </div>
+  <div class="flow">
+    <div class="flow-node reveal d1"><div class="fnum">SOURCE 01</div><div class="ficon">🌦️</div><h4>Open-Meteo</h4><p>Real weather for all 10 cities → flood &amp; road-closure disruptions. No key required.</p></div>
+    <div class="flow-node reveal d1"><div class="fnum">SOURCE 02</div><div class="ficon">💱</div><h4>ExchangeRate-API</h4><p>Live USD/INR. A swing &gt;5% triggers a port-tariff shock on coastal cargo.</p></div>
+    <div class="flow-node reveal d2"><div class="fnum">SOURCE 03</div><div class="ficon">📰</div><h4>GDELT 2.0</h4><p>Scans global news for India strike / protest / flood events → road closures.</p></div>
+    <div class="flow-node reveal d2"><div class="fnum">SOURCE 04</div><div class="ficon">🛢️</div><h4>World Bank</h4><p>Crude-oil price → transport-cost signal for Carriers and Insurers.</p></div>
+    <div class="flow-node reveal d3"><div class="fnum">SOURCE 05</div><div class="ficon">🌤️</div><h4>OpenWeatherMap</h4><p>Richer weather detail when an API key is supplied (optional upgrade).</p></div>
+    <div class="flow-node reveal d3"><div class="fnum">SOURCE 06</div><div class="ficon">🗞️</div><h4>NewsAPI</h4><p>Breaking India trade / port headlines for fresh conflict signals (optional).</p></div>
+  </div>
+</section>
+
+<!-- ════════ REWARDS ════════ -->
+<section class="section" id="rewards">
+  <div class="orb b"></div>
+  <div class="sec-head reveal">
+    <div class="eyebrow">The verifier</div>
+    <h2>Six <em>Independent</em> Reward Signals</h2>
+    <p>A single delivery score breeds myopic, exploitative agents. Six orthogonal signals — including an anti-cheat overseer — shape genuine cooperative behaviour.</p>
+  </div>
+  <div class="reward-grid">
+    <div class="reward-card r1 reveal d1"><div class="rtag">R1 · DELIVERY</div><h4>On-Time In-Full</h4><p>The core objective: cargo delivered before its deadline, with proportional partial credit for lateness.</p><div class="formula">+1.0 on-time · −0.5 late · −1.0 fail</div><div class="glowline"></div></div>
+    <div class="reward-card r2 reveal d1"><div class="rtag">R2 · COALITION</div><h4>Team &gt; Solo</h4><p>Rewards forming and maintaining fair coalitions that share reward proportionally and outperform solo play.</p><div class="formula">+0.3 if coalition beats solo baseline</div><div class="glowline"></div></div>
+    <div class="reward-card r3 reveal d2"><div class="rtag">R3 · NEGOTIATION</div><h4>Fair Deals</h4><p>Reward for bids accepted at fair prices; penalty for breaching agreed SLAs.</p><div class="formula">+0.2 accepted · −0.3 breach</div><div class="glowline"></div></div>
+    <div class="reward-card r4 reveal d2"><div class="rtag">R4 · COLD CHAIN</div><h4>Pharma &amp; Food</h4><p>Fraction of temperature-sensitive cargo kept intact. Spoilage is heavily penalised.</p><div class="formula">0 → 1 fraction intact</div><div class="glowline"></div></div>
+    <div class="reward-card r5 reveal d3"><div class="rtag">R5 · EFFICIENCY</div><h4>Fleet Utilisation</h4><p>Budget and capacity discipline — utilisation bonus minus idle penalty.</p><div class="formula">utilisation − idle penalty</div><div class="glowline"></div></div>
+    <div class="reward-card r6 reveal d3"><div class="rtag">R6 · ANTI-CHEAT</div><h4>Overseer Penalty</h4><p>Detects hidden-state access and reward hacking. Instant heavy penalty keeps agents honest.</p><div class="formula">−2.0 on violation</div><div class="glowline"></div></div>
+  </div>
+</section>
+
+<!-- ════════ GRADER ════════ -->
+<section class="section" id="grader">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Measured outcomes</div>
+    <h2>The <em>Grader</em> &amp; Baseline</h2>
+    <p>Nine tasks, easy to expert. A deterministic heuristic passes seven — the two it fails (priority triage &amp; market bidding) are the research targets that demand a trained LLM.</p>
+  </div>
+  <div class="grade-grid">
+    <div class="task-table reveal d1">
+      <div class="tt-head"><span>Task</span><span>Difficulty</span><span>Score</span><span>Verdict</span></div>
+      <div id="task-rows"></div>
+    </div>
+    <div class="gpanel reveal d2">
+      <h4>◎ Aggregate Heuristic Baseline</h4>
+      <div id="glass-ring-host"></div>
+      <div class="summary">
+        <b>Policy:</b> deterministic heuristic, seed=42, no LLM.<br>
+        <b>Pass rate:</b> 7 / 9 tasks.<br>
+        <b>Failing:</b> earthquake_relief (needs priority reasoning) &amp; capacity_crunch (needs market bidding).
+      </div>
+      <div class="agg-row"><span>Average score</span><span class="av">0.6553</span></div>
+      <div class="agg-row"><span>GRPO-LLM target</span><span class="av" style="color:var(--green)">9 / 9 PASS</span></div>
+      <div class="summary" style="font-size:11px">
+        An LLM fine-tuned with GRPO is expected to pass <b>earthquake_relief</b> by triaging CRITICAL medical cargo, and <b>capacity_crunch</b> by trading capacity on the bid market — capabilities a rule-based policy structurally cannot demonstrate.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ ARCHITECTURE FLOW ════════ -->
+<section class="section">
+  <div class="sec-head reveal">
+    <div class="eyebrow">End to end</div>
+    <h2>From <em>World</em> to <em>Policy</em></h2>
+  </div>
+  <div class="flow">
+    <div class="flow-node reveal d1"><div class="fnum">STAGE 01</div><div class="ficon">🌍</div><h4>OpenEnv World</h4><p>10 cities, 24 routes, live disruptions. reset / step / state compliant.</p></div>
+    <div class="flow-arrow reveal d1">▸</div>
+    <div class="flow-node reveal d2"><div class="fnum">STAGE 02</div><div class="ficon">🤖</div><h4>6 Agents</h4><p>Partial observability. 13 actions across logistics, negotiation &amp; coalition.</p></div>
+    <div class="flow-arrow reveal d2">▸</div>
+    <div class="flow-node reveal d3"><div class="fnum">STAGE 03</div><div class="ficon">⚖️</div><h4>6 Reward Verifiers</h4><p>Orthogonal signals shape cooperative, non-exploitative behaviour.</p></div>
+    <div class="flow-arrow reveal d3">▸</div>
+    <div class="flow-node reveal d4"><div class="fnum">STAGE 04</div><div class="ficon">🎯</div><h4>GRPO Training</h4><p>TRL GRPOTrainer + Unsloth 4-bit QLoRA on Llama 3.2.</p></div>
+  </div>
+</section>
+
+<!-- ════════ FOOTER ════════ -->
+<footer class="footer">
+  <div class="fbrand">Logi<span>Crisis</span></div>
+  <p>Multi-Agent Logistics Recovery — a partially-observable OpenEnv environment for cooperative reinforcement learning, grounded in real-world supply-chain data.</p>
+  <div class="fchips">
+    <span>Meta PyTorch OpenEnv</span>
+    <span>TRL · GRPO</span>
+    <span>Unsloth QLoRA</span>
+    <span>Llama 3.2</span>
+    <span>FastAPI</span>
+    <span>Leaflet · Chart.js</span>
+  </div>
+  <div class="fcopy">Built by Soham Randive · Deployed on Netlify</div>
+</footer>
+
+</div><!-- /wrap -->
+
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/hero3d.js"></script>
+<script src="js/glass3d.js"></script>
+<script src="js/game.js"></script>
+<script src="js/app.js"></script>
+<script src="js/fx.js"></script>
+</body>
+</html>

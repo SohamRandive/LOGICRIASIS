@@ -262,8 +262,9 @@ Any external AI agent can plug into this environment via REST API:
 # Start the API server (port 8000)
 python -m uvicorn api.app:app --reload --port 8000
 
-# Open the frontend UI
-open demo/ui.html
+# Open the frontend UI (serve it — the JS/CSS are split into modules)
+cd LOGICRIASIS && python3 -m http.server 8899
+# then open http://localhost:8899/
 
 # Run the heuristic baseline (no GPU, no API key needed)
 python inference.py
